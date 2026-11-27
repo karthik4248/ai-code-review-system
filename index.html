@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Code Review Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">DEVELOPER TOOL</div>
+      <h1>AI Code Review Assistant</h1>
+      <p>Paste your code and get a quick quality, readability, and safety review.</p>
+    </header>
+
+    <form method="POST">
+      <div class="toolbar">
+        <label for="language">Programming language</label>
+        <select name="language" id="language">
+          <option value="python" {% if language == 'python' %}selected{% endif %}>Python</option>
+          <option value="javascript" {% if language == 'javascript' %}selected{% endif %}>JavaScript</option>
+          <option value="java" {% if language == 'java' %}selected{% endif %}>Java</option>
+        </select>
+      </div>
+      <label for="code">Your source code</label>
+      <textarea id="code" name="code" placeholder="Paste your code here..." required>{{ code }}</textarea>
+      <button type="submit">Review my code</button>
+    </form>
+
+    {% if result %}
+    <section class="results">
+      <div class="score-card">
+        <div>
+          <div class="eyebrow">CODE QUALITY SCORE</div>
+          <div class="score">{{ result.score }}<span>/100</span></div>
+          <p>{{ result.summary }}</p>
+        </div>
+        <div class="score-ring">{{ result.score }}%</div>
+      </div>
+
+      <h2>Review findings <span class="count">{{ result.issues|length }}</span></h2>
+      {% if result.issues %}
+        {% for issue in result.issues %}
+        <article class="issue {{ issue.severity }}">
+          <div class="issue-top">
+            <strong>{{ issue.title }}</strong>
+            <span>{{ issue.severity|upper }}</span>
+          </div>
+          <p>{{ issue.detail }}</p>
+          {% if issue.line %}<small>Line {{ issue.line }}</small>{% endif %}
+        </article>
+        {% endfor %}
+      {% else %}
+        <p class="empty">No issues found by the current checks.</p>
+      {% endif %}
+
+      <h2>Suggestions</h2>
+      <ul class="suggestions">
+        {% for item in result.suggestions %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      <p class="disclaimer">Note: This demo uses rule-based static checks, not a hosted large-language model. It can miss bugs. Always run tests and manually verify the results.</p>
+    </section>
+    {% endif %}
+    <footer>Built with Python, Flask, HTML, CSS and JavaScript-ready UI.</footer>
+  </main>
+</body>
+</html>
